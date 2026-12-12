@@ -1,0 +1,47 @@
+[
+  {
+    "title": "SOP-VS-E201 (ISO 22000)",
+    "department": "QA",
+    "text": "ISO 22000 - Quy trình vệ sinh máy chiết rót E-201.\n1. Mục đích: Đảm bảo máy chiết rót E-201 được vệ sinh đúng chuẩn ISO 22000 trước mỗi ca.\n2. Phạm vi: Dây chuyền chiết rót số 2, máy E-201, PLC S7-1200.\n3. Quy trình:\n3.1. Tắt nguồn máy, khóa van cấp nguyên liệu.\n3.2. Tháo các bộ phận tiếp xúc sản phẩm (vòi chiết, van, ống dẫn).\n3.3. Vệ sinh CIP bằng dung dịch NaOH 2% ở 75 độ C trong 20 phút.\n3.4. Tráng lại bằng nước sạch 3 lần, kiểm tra pH trung tính.\n3.5. Khử trùng bằng dung dịch acid peracetic 0.2%.\n3.6. Lắp lại, ghi nhật ký vệ sinh vào biểu mẫu QA-F07.\n4. Tần suất: Trước mỗi ca; vệ sinh sâu hàng tuần.\n5. Trách nhiệm: Nhân viên vận hành thực hiện, QA giám sát và ký xác nhận."
+  },
+  {
+    "title": "SOP-DongGoi-01",
+    "department": "Production",
+    "text": "Quy trình đóng gói sản phẩm nước giải khát.\n1. Kiểm tra nhãn đúng lô và hạn sử dụng.\n2. Đóng thùng 24 chai mỗi thùng carton.\n3. Dán tem niêm phong lên nắp thùng.\n4. Ghi mã lô sản xuất vào biểu mẫu PKG-F03.\n5. Xếp pallet tối đa 8 lớp, quấn màng co.\nTần suất kiểm tra chất lượng đóng gói: mỗi 100 thùng lấy 1 mẫu."
+  },
+  {
+    "title": "SOP-LayMau-QA",
+    "department": "QA",
+    "text": "Quy trình lấy mẫu kiểm tra chất lượng trong ca sản xuất.\n1. Tần suất: lấy mẫu mỗi 30 phút tại đầu ra dây chuyền.\n2. Chỉ tiêu đo: độ pH, độ Brix (hàm lượng đường), độ đục.\n3. Ngưỡng chấp nhận: pH 3.2-3.8; Brix 10.5-11.5.\n4. Nếu ngoài ngưỡng: dừng chuyền, báo QA trưởng ca, cách ly lô nghi ngờ.\n5. Ghi kết quả vào biểu mẫu QA-F12."
+  },
+  {
+    "title": "SOP-VanHanh-E201",
+    "department": "Production",
+    "text": "Quy trình khởi động và vận hành máy chiết rót E-201.\n1. Kiểm tra máy đã vệ sinh và có phiếu QA-F07 hợp lệ.\n2. Bật nguồn, khởi động PLC S7-1200, chờ hệ thống tự kiểm tra 2 phút.\n3. Cài đặt tốc độ chiết: 12.000 chai/giờ cho chai 330ml.\n4. Kiểm tra thể tích chiết mẫu 5 chai đầu, sai số cho phép ±2ml.\n5. Bắt đầu sản xuất, giám sát áp suất khí nén giữ ở 6 bar."
+  },
+  {
+    "title": "BaoTri-E201-DinhKy",
+    "department": "Maintenance",
+    "text": "Kế hoạch bảo trì định kỳ máy chiết rót E-201.\n1. Bảo trì hàng tuần: bôi trơn vòng bi, kiểm tra gioăng phớt.\n2. Bảo trì hàng tháng: thay dầu hộp số, kiểm tra dây curoa.\n3. Bảo trì 6 tháng: đại tu bơm chiết, thay màng bơm, hiệu chuẩn cảm biến lưu lượng.\n4. Chu kỳ thay vòi chiết: mỗi 3 tháng hoặc 5 triệu chai.\n5. Ghi biên bản bảo trì vào biểu mẫu MT-F05, lưu hồ sơ 3 năm."
+  },
+  {
+    "title": "XuLySuCo-PLC-S71200",
+    "department": "Maintenance",
+    "text": "Hướng dẫn xử lý sự cố PLC S7-1200 trên máy E-201.\n- Mã lỗi E01: mất tín hiệu cảm biến mức. Kiểm tra dây cảm biến, đầu nối X1.\n- Mã lỗi E05: quá tải động cơ bơm. Reset rơ le nhiệt, kiểm tra tải cơ.\n- Mã lỗi E12: áp suất khí nén thấp dưới 5 bar. Kiểm tra máy nén khí, van xả.\n- Mã lỗi E20: lỗi truyền thông Profinet. Kiểm tra cáp mạng, khởi động lại CPU.\nSau xử lý, ghi nhật ký sự cố vào MT-F08."
+  },
+  {
+    "title": "GMP-VeSinh-CaNhan",
+    "department": "QA",
+    "text": "Quy định GMP về vệ sinh cá nhân khu vực sản xuất.\n1. Nhân viên rửa tay bằng xà phòng diệt khuẩn trước khi vào xưởng và sau khi đi vệ sinh.\n2. Mặc đồng phục sạch, đội mũ trùm tóc, đeo khẩu trang, ủng chuyên dụng.\n3. Không đeo trang sức, không mang điện thoại vào khu chiết rót.\n4. Người có bệnh truyền nhiễm không được vào khu sản xuất.\n5. Kiểm tra vệ sinh cá nhân đầu ca, ghi vào biểu mẫu GMP-F02."
+  },
+  {
+    "title": "ISO9001-KiemSoatTaiLieu",
+    "department": "QA",
+    "text": "Quy trình kiểm soát tài liệu theo ISO 9001.\n1. Mọi tài liệu phải có mã số, phiên bản, ngày ban hành.\n2. Tài liệu mới phải được QA trưởng phê duyệt trước khi ban hành.\n3. Tài liệu lỗi thời phải thu hồi, đóng dấu HẾT HIỆU LỰC.\n4. Danh mục tài liệu cập nhật trong biểu mẫu QMS-F01.\n5. Rà soát tài liệu định kỳ mỗi 12 tháng."
+  },
+  {
+    "title": "ATLD-LOTO",
+    "department": "Maintenance",
+    "text": "Quy trình khóa - treo thẻ an toàn (LOTO - Lockout Tagout).\n1. Trước khi sửa chữa máy, ngắt toàn bộ nguồn năng lượng (điện, khí nén, thủy lực).\n2. Khóa thiết bị đóng cắt bằng khóa cá nhân, treo thẻ ghi tên người thực hiện.\n3. Kiểm tra xác nhận năng lượng đã về 0 trước khi thao tác.\n4. Chỉ người gắn khóa mới được tháo khóa của mình.\n5. Vi phạm LOTO là lỗi an toàn nghiêm trọng, đình chỉ công việc."
+  }
+]

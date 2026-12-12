@@ -1,0 +1,88 @@
+/*
+Template Name: Material Pro Admin
+Author: Themedesigner
+Email: niravjoshi87@gmail.com
+File: scss
+*/
+/**
+ * Table Of Content
+ *
+ * 	1. Globals
+ *	2. Headers
+ *	3. Navigations
+ *	4. Banners
+ *	5. Footers
+ *	6. app
+ *	7. Widgets
+ *	8. Custom Templates
+ */
+
+@import 'variable';
+
+
+@import 'icons/themify-icons/themify-icons.css';
+@import 'icons/font-awesome/css/font-awesome.css';
+@import 'spinner';
+@import 'app';
+@import 'header';
+@import 'widgets';
+@import 'pages';
+@import 'sidebar';
+@import 'dark-sidebar';
+@import 'responsive';
+@import 'rtl';
+
+//App Module Style
+mat-grid-tile.block-text .mat-figure {
+    align-items: start;
+    justify-content: left;
+	// margin-top: 15px;
+}
+mat-grid-tile.block-header-text .mat-figure{
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	font-size: 16px;
+	line-height: 26px;
+	justify-content: left;
+}
+.block-text{
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	font-size: 16px;
+	line-height: 26px;
+}
+
+//End
+
+
+// Red Theme
+
+.danger {  
+	@import 'colors/red';
+	@include angular-material-theme($red-app-theme);
+}
+
+// Blue Theme
+
+.blue { 
+	@import 'colors/blue'; 
+  	@include angular-material-theme($blue-app-theme);
+}
+
+// Green Theme
+
+.green {  
+	@import 'colors/green';
+  	@include angular-material-theme($green-app-theme);
+}
+
+// Dark Theme
+
+.dark { 
+	@import 'colors/dark'; 
+  	@include angular-material-theme($dark-theme); 
+}
+  
+
+$custom-typography: mat-typography-config( 
+  $font-family: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+);
+@include mat-core($custom-typography);

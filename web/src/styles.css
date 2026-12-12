@@ -1,0 +1,87 @@
+/* PlantIQ — Design System (ui-ux-pro-max)
+   Style: Trust & Authority · Professional navy + blue CTA · Plus Jakarta Sans.
+   [Company] red kept only as a subtle brand accent (logo + thin markers). */
+:root {
+  /* Brand accents */
+  --rb-red: #D91E2A;
+  --rb-yellow: #FFC800;
+
+  /* Semantic — professional light */
+  --primary: #0F172A;          /* deep navy */
+  --primary-700: #1E293B;
+  --accent: #2563EB;           /* blue CTA */
+  --accent-600: #1D4ED8;
+  --accent-soft: #EFF4FF;
+  --on-accent: #FFFFFF;
+
+  /* Nền ngả ấm một chút thay vì xanh lạnh: giấy chứ không phải màn hình.
+     Chênh lệch rất nhỏ nhưng làm mặt phẳng trắng nổi lên rõ hơn. */
+  --bg: #F7F7F5;
+  --surface: #FFFFFF;
+  --surface-2: #FCFCFB;
+  /* Nhấn vàng đồng — lấy từ màu thương hiệu, dùng RẤT tiết chế: chỉ cho
+     dấu nhận diện và chi tiết trạng thái. Dùng rộng là thành loè loẹt. */
+  --gold: #B88A2E;
+  --gold-soft: #FBF4E4;
+  --fg: #0B1220;               /* near-black navy text */
+  --fg-2: #475569;             /* secondary text */
+  --muted: #F1F5F9;
+  --muted-fg: #64748B;
+  --border: #E6EBF2;
+  --border-2: #D5DEEA;
+  --success: #059669;
+  --danger: #DC2626;
+  --ring: rgba(37,99,235,.45);
+
+  /* Type */
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Spacing (8px rhythm) */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px; --s10:40px;
+
+  /* Radius */
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+
+  /* Elevation — layered soft shadows */
+  /* Bóng nhiều lớp, mềm và lan rộng: vật thể nằm TRÊN mặt giấy chứ không
+     bị viền đen quanh mép. Lớp đầu rất nhạt làm nét viền, lớp sau tán xa. */
+  --sh-1: 0 1px 1px rgba(16,24,40,.03), 0 1px 3px rgba(16,24,40,.05);
+  --sh-2: 0 1px 2px rgba(16,24,40,.04), 0 6px 16px -4px rgba(16,24,40,.08);
+  --sh-3: 0 2px 4px rgba(16,24,40,.04), 0 18px 40px -12px rgba(16,24,40,.16);
+  --sh-accent: 0 6px 18px rgba(37,99,235,.32);
+
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-size: 15px;
+  line-height: 1.6;
+  /* Chữ số cùng bề rộng: bảng số liệu và mã tài liệu thẳng cột, không
+     nhảy qua nhảy lại khi con số đang chạy. */
+  font-variant-numeric: tabular-nums;
+}
+h1,h2,h3,h4 { font-family: var(--font); font-weight:700; letter-spacing:-.022em; margin:0; color:var(--fg); }
+/* Tiêu đề lớn siết chữ chặt hơn — cỡ càng to thì khoảng cách mặc định
+   càng trông rời rạc. Đây là chi tiết tạo cảm giác bản in chỉn chu. */
+h1 { letter-spacing:-.032em; }
+
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+button, a, input, textarea, [role=button] { font-family: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--accent-soft); }
+
+*::-webkit-scrollbar { width:10px; height:10px; }
+*::-webkit-scrollbar-thumb { background: var(--border-2); border-radius:20px; border:2px solid var(--bg); }
+*::-webkit-scrollbar-thumb:hover { background: var(--muted-fg); }
+*::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.001ms !important; transition-duration:.001ms !important; }
+}

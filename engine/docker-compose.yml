@@ -1,0 +1,49 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rb-ollama
+    ports: ["11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+    # CPU-only: không khai báo GPU. Giới hạn CPU để không ảnh hưởng tác vụ khác.
+    deploy:
+      resources:
+        limits:
+          cpus: "16"
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: rb-chroma
+    ports: ["8000:8000"]
+    volumes: ["chroma:/chroma/chroma"]
+
+  api:
+    build: .
+    container_name: rb-api
+    command: uvicorn serving.api:app --host 0.0.0.0 --port 8080
+    ports: ["8080:8080"]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - CHROMA_HOST=chromadb
+    depends_on: [ollama, chromadb]
+
+  ui:
+    build: .
+    container_name: rb-ui
+    command: streamlit run ui/app.py --server.port 8501 --server.address 0.0.0.0
+    ports: ["8501:8501"]
+    depends_on: [api]
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: rb-prometheus
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: rb-grafana
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  ollama:
+  chroma:

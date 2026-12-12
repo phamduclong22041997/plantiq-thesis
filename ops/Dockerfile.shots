@@ -1,0 +1,25 @@
+# Ảnh chụp màn hình, dựng từ CHÍNH nền mà dự án đã dùng cho api và web.
+#
+# Không kéo ảnh Chrome của bên thứ ba về server nhà máy: máy này giữ toàn
+# bộ tài liệu kiểm soát của nhà máy, nên mỗi ảnh lạ chạy trên đó là một
+# nguồn tin phải đánh giá riêng. node:22-alpine thì đã nằm trong phạm vi
+# tin cậy sẵn có, và Chromium lấy từ kho gói của Alpine.
+FROM node:22-alpine
+
+# font-noto: giao diện là tiếng Việt. Thiếu font có dấu thì ảnh chụp ra
+# đầy ô vuông mà vẫn "chụp thành công" — hỏng âm thầm đúng kiểu khó thấy.
+# ffmpeg: Puppeteer dùng nó để ghi video màn hình. Không có thì lệnh
+# screencast báo lỗi ngay lúc chạy chứ không phải lúc dựng ảnh.
+RUN apk add --no-cache chromium nss freetype harfbuzz ca-certificates font-noto ffmpeg
+
+ENV PUPPETEER_SKIP_DOWNLOAD=1 \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+# Cài vào CHÍNH /app chứ không phải toàn cục: require() của CommonJS tìm
+# node_modules đi ngược từ thư mục của tệp, nó không nhìn vào thư mục gói
+# toàn cục. Cài -g thì dựng ảnh vẫn thành công, và chỉ hỏng lúc chạy.
+WORKDIR /app
+RUN npm install puppeteer-core@23.6.0
+
+COPY shots.js demo.js /app/
+# Mặc định chụp ảnh; quay video thì ghi đè lệnh thành /app/demo.js
+ENTRYPOINT ["node", "/app/shots.js"]

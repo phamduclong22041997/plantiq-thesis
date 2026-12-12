@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài phụ thuộc (tối thiểu cho test)
+        run: pip install pytest langchain-text-splitters numpy
+      - name: Lint (không chặn)
+        run: pip install ruff && ruff check . || true
+      - name: Unit tests
+        run: pytest -q tests/
+
+  # Quality Gate (RAGAS) — chạy khi có index & model; chặn phát hành nếu dưới ngưỡng.
+  # quality-gate:
+  #   needs: test
+  #   runs-on: [self-hosted, on-prem]   # runner nội bộ có Ollama + ChromaDB
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - run: python evaluation/ragas_eval.py data/sample/testset.json

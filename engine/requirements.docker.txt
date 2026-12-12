@@ -1,0 +1,26 @@
+# Bộ phụ thuộc để CHẠY engine trong Docker.
+# torch CPU được cài riêng trong Dockerfile (index CPU) để nhẹ.
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.0
+pydantic-settings>=2.0
+python-dotenv>=1.0.0
+chromadb>=0.5.0
+qdrant-client>=1.9.0
+rank-bm25>=0.2.2
+sentence-transformers>=3.0.0
+ollama>=0.3.0
+requests>=2.31.0
+tqdm>=4.66.0
+
+# ─── Trích xuất tài liệu ───
+pypdf>=4.3.0
+python-docx>=1.1.0
+python-pptx>=0.6.23
+openpyxl>=3.1.0
+
+# OCR cho PDF scan. Thiếu hai gói này thì hàm OCR bắt lỗi import rồi trả về
+# chuỗi rỗng — KHÔNG báo gì — và mọi PDF scan bị tính là "tài liệu rỗng".
+# Đây đúng là lỗi đã xảy ra khi dựng môi trường trên server lần đầu.
+pytesseract>=0.3.13
+pdf2image>=1.17.0

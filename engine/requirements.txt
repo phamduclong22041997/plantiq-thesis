@@ -1,0 +1,45 @@
+# --- Core RAG ---
+langchain>=0.3.0
+langchain-community>=0.3.0
+langgraph>=0.2.0
+llama-index>=0.11.0
+
+# --- Embeddings & Reranker (BGE-M3) ---
+FlagEmbedding>=1.2.10
+sentence-transformers>=3.0.0
+torch>=2.2.0                # CPU wheel
+
+# --- Vector store & lexical search ---
+chromadb>=0.5.0
+rank-bm25>=0.2.2
+
+# --- Document loading ---
+unstructured[all-docs]>=0.15.0
+python-docx>=1.1.0
+openpyxl>=3.1.0
+pypdf>=4.3.0
+
+# --- Data sources ---
+pyodbc>=5.1.0              # SQL Server
+pymongo>=4.8.0            # MongoDB
+
+# --- LLM serving ---
+ollama>=0.3.0
+
+# --- API & UI ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+streamlit>=1.38.0
+pydantic>=2.8.0
+pydantic-settings>=2.4.0
+
+# --- Evaluation & monitoring ---
+ragas>=0.1.20
+prometheus-client>=0.20.0
+
+# --- Utils ---
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+# OCR cho PDF scan. Trước đây chỉ cài tay trên máy dev nên khi dựng
+# môi trường mới, OCR im lặng không chạy và mọi PDF scan cho ra nội dung rỗng.
+pytesseract>=0.3.13

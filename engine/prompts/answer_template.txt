@@ -1,0 +1,8 @@
+{system}
+
+NGỮ CẢNH (tài liệu):
+{context}
+{history}
+CÂU HỎI: {question}
+
+TRẢ LỜI (kèm trích dẫn [n] nếu dùng tài liệu):

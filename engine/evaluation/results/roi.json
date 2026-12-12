@@ -1,0 +1,30 @@
+{
+  "assumptions": {
+    "users": 40,
+    "queries_per_user_day": 3,
+    "workdays_per_year": 250,
+    "ctx_tokens": 1500,
+    "out_tokens": 320,
+    "usd_per_m_in": 0.15,
+    "usd_per_m_out": 0.6,
+    "gpu_usd": 2500,
+    "power_w": 350,
+    "usd_per_kwh": 0.08,
+    "hours_per_day": 10,
+    "manual_lookup_min": 7.0,
+    "assisted_lookup_min": 1.0,
+    "labor_usd_per_hour": 6.0,
+    "years": 3
+  },
+  "results": {
+    "queries_per_year": 30000,
+    "cloud_year": 12.51,
+    "cloud_total": 37.53,
+    "onprem_year": 70.0,
+    "onprem_total": 2710.0,
+    "saved_hours_year": 3000.0,
+    "saved_usd_year": 18000.0,
+    "payback_months": 1.6666666666666667,
+    "kwh_year": 875.0
+  }
+}

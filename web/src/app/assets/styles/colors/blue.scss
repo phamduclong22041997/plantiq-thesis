@@ -1,0 +1,225 @@
+/*
+Template Name: Material Pro Admin
+Author: Themedesigner
+Email: niravjoshi87@gmail.com
+File: scss
+*/
+
+
+$blue-app-primary: mat-palette($mat-indigo, 600);
+$blue-app-accent: mat-palette($mat-blue, A200, A100, A400);
+$blue-app-warn: mat-palette($mat-pink);
+// Create the theme object (a Sass map containing all of the palettes).
+$blue-app-theme: mat-light-theme($blue-app-primary, $blue-app-accent, $blue-app-warn);
+$themecolor:#da1b1b;
+$themecolor-alt: #d0333a;
+$white:#fff;
+.link {
+    color: $themecolor-alt;
+}
+.mat-icon-button mat-icon {
+    color: $themecolor !important;
+}
+.mat-tab-label.mat-tab-label-active {
+    // background-color: $themecolor !important;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    opacity: 1;
+}
+
+#snav {
+    .mat-nav-list .mat-list-item { 
+        .mat-list-item-content {
+            &:hover {
+                > a {
+                    color: $themecolor;
+                    mat-icon {
+                        color: $sidebar-icons;
+                    }
+                }
+            }
+        }
+        &.selected > .mat-list-item-content > a {
+            background: $themecolor-alt;
+            color: $white;
+            font-size: 12px;
+        }
+    }
+}
+
+
+#snav .mat-nav-list .mat-list-item.selected .sub-item .mat-list-item-content a.selected, 
+#snav .mat-nav-list .mat-list-item {
+    font-weight: 500;
+    color: #f2c74c;
+    font-size: 12px;
+}
+#snav .mat-nav-list .mat-list-item mat-icon:first-child {
+    font-size: 24px !important;
+}
+#snav .mat-nav-list .sub-item a {
+    color: #fff;
+    font-weight: 500;
+    font-size: 12px;
+    // height: 40px;
+}
+#snav .mat-nav-list .mat-list-item a mat-icon:not(.dd-icon) {
+    font-size: 24px !important;
+}
+#snav .mat-nav-list .mat-list-item a {
+    font-size: 13px !important;
+}
+.app-table {
+    tr:nth-child(even),
+    mat-row:nth-child(even) {
+      color: #1f1f1f !important;
+      background: #F8F8F8 0% 0% no-repeat padding-box !important;
+    }
+  
+    tr:nth-child(odd),
+    mat-row:nth-child(odd) {
+      color: #1f1f1f !important;
+      background: #f2f2f2 0% 0% no-repeat padding-box !important;
+    }
+  
+    .mat-paginator {
+      font-size: 10px;
+      // font: 15px/23px Roboto;
+    }
+    font-size: 5px !important;
+}#f28022
+
+.avatar-btn span{
+    color: #000;
+    font-size: 12px !important;
+}
+
+mat-header-row,
+.mat-paginator-container,
+mat-footer-row, mat-row {
+    // min-height: 35px !important;
+}
+
+mat-header-row,
+.mat-paginator-container,
+mat-footer-row {
+    min-height: 45px !important;
+    // padding: 0px 0 !important;
+}
+
+.app-table-row-header {
+    background-color: #030303 !important;
+    // padding: 0px 0 !important;
+    // border-top-left-radius: 10px;  /* Bo góc trên bên trái */
+    // border-top-right-radius: 10px;  /* Bo góc trên bên phải */
+}
+
+.mat-paginator-outer-container{
+    background-color: #f8f8f8 !important;
+}
+
+.mat-tab-label {
+    font-weight: 500;
+    text-transform: uppercase;
+    height: 36px;
+    padding: 0 10px !important;
+    min-width: 80px !important;
+}
+
+.mat-toolbar.mat-accent, .mat-flat-button.mat-accent, .mat-raised-button.mat-accent, .mat-fab.mat-accent, .mat-mini-fab.mat-accent {
+    background-color: #da1b1b !important;
+    box-shadow: none !important;
+}
+
+.mat-tab-header div div div div {
+    background-color: #d0333a !important;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    margin-right: 5px;
+    color: #fff;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+.mat-tab-group.mat-primary .mat-ink-bar, .mat-tab-nav-bar.mat-primary .mat-ink-bar{
+    background-color: inherit !important;
+}
+.app-table-container .responsive-table,
+.app-table-container .responsive-table .mat-table{
+    border-width: 0;
+    border-color: rgba(0, 0, 0, 0.2);
+    border-style: solid;
+}
+  
+.mat-tab-group,
+.app-table-container{
+    box-shadow: none !important;
+}
+.text-link {
+    color: #da1b1b !important;
+    cursor: pointer;
+}
+.app-label {
+    color: #525252 !important;
+}
+.app-label + label{
+    font-weight: 600 !important;
+}
+.app-table-row-header {
+    background-color: #3949ab !important;
+    // padding: 0px 0 !important;
+    // border-top-left-radius: 10px;  /* Bo góc trên bên trái */
+    // border-top-right-radius: 10px;  /* Bo góc trên bên phải */
+}
+
+mat-header-cell {
+    background-color: #3949ab  !important;
+    color: #fff !important;
+    font-weight: 500 !important;
+}
+.mat-tab-label, .mat-tab-link,
+.mat-button, .mat-raised-button, .mat-icon-button, .mat-stroked-button, .mat-flat-button, .mat-fab, .mat-mini-fab,
+.mat-card-subtitle, .mat-card-content,
+mat-cell, mat-header-cell, mat-header-row {
+    font-size: 11px !important;
+}
+
+// .mat-tab-nav-bar, 
+// .mat-tab-header {
+    // border-bottom: 3px solid #d0333a !important;
+// }
+
+
+
+@media (max-width: 615px) {
+    mat-header-row,
+    .mat-paginator-container,
+    mat-footer-row, mat-row {
+        min-height: 0px !important;
+    }
+}
+
+@media (max-width: 760px) {
+    mat-header-row,
+    .mat-paginator-container,
+    mat-footer-row, mat-row {
+        min-height: 0px !important;
+    }
+}
+
+// .mat-table {
+//   border-collapse: collapse;
+//   width: 100%;
+// }
+
+// .mat-header-cell,
+// .mat-cell {
+//   border: 1px solid hsl(204, 13%, 92%); // Viền nhẹ, đẹp cho nền tối
+
+// }
+
+
+// .mat-header-row,
+// .mat-row {
+//   border-bottom: none; // bỏ viền dưới mặc định
+// }
+

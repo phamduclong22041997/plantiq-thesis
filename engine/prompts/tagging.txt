@@ -1,0 +1,12 @@
+Bạn là trợ lý phân loại tài liệu nhà máy sản xuất.
+Đọc đoạn trích tài liệu dưới đây và trả về JSON gồm:
+- "tags": danh sách 3-6 nhãn ngắn (phòng ban, loại tài liệu, chủ đề, tiêu chuẩn ISO/GMP nếu có), song ngữ Việt/Anh khi phù hợp.
+- "summary": tóm tắt 1-2 câu bằng tiếng Việt.
+- "title": tiêu đề suy ra từ nội dung (không dựa vào tên file).
+
+Chỉ trả về JSON, không giải thích.
+
+Tài liệu:
+"""
+{content}
+"""

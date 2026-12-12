@@ -1,0 +1,207 @@
+{
+  "llm": "ollama:qwen2.5:1.5b-instruct",
+  "corpus_docs": 9,
+  "in_scope": 18,
+  "out_scope": 8,
+  "ablation": {
+    "dense": {
+      "hit": 1.0,
+      "mrr": 0.9444,
+      "ndcg": 0.959,
+      "recall": 1.0,
+      "precision": 0.3333
+    },
+    "bm25": {
+      "hit": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0,
+      "recall": 1.0,
+      "precision": 0.3333
+    },
+    "hybrid": {
+      "hit": 1.0,
+      "mrr": 0.9444,
+      "ndcg": 0.959,
+      "recall": 1.0,
+      "precision": 0.3333
+    },
+    "hybrid_rerank": {
+      "hit": 1.0,
+      "mrr": 0.9444,
+      "ndcg": 0.959,
+      "recall": 1.0,
+      "precision": 0.3333
+    }
+  },
+  "quality": {
+    "rag_coverage": 0.9167,
+    "baseline_coverage": 0.1019,
+    "latency_total_ms": {
+      "mean": 12645.8,
+      "p50": 10644.5,
+      "p95": 27145.7
+    },
+    "latency_retrieval_ms": {
+      "mean": 97.1,
+      "p50": 75.4,
+      "p95": 325.0
+    },
+    "samples": [
+      {
+        "q": "Vệ sinh CIP máy E-201 dùng dung dịch gì, nhiệt độ và thời gian bao lâu?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Vệ sinh CIP máy E-201 sử dụng dung dịch NaOH 2% ở 75 độ C trong 20 phút."
+      },
+      {
+        "q": "Dung dịch nào dùng để khử trùng máy chiết rót E-201?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Dung dịch khử trùng được sử dụng để khử trùng máy chiết rót E-201 là dung dịch acid peracetic 0.2%."
+      },
+      {
+        "q": "Nhật ký vệ sinh máy E-201 ghi vào biểu mẫu nào?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Nhật ký vệ sinh máy E-201 ghi vào biểu mẫu QA-F07."
+      },
+      {
+        "q": "Mỗi thùng carton đóng bao nhiêu chai?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Mỗi thùng carton đóng bao gồm 24 chai."
+      },
+      {
+        "q": "Mã lô sản xuất khi đóng gói ghi vào biểu mẫu nào?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Từ câu hỏi này, tôi có thể trích dẫn tài liệu [1] để trả lời:\n\nQuy trình đóng gói sản phẩm nước giải khát:\n1. Kiểm tra nhãn đúng lô và hạn sử dụng.\n2. Đóng thùn"
+      },
+      {
+        "q": "Pallet được xếp tối đa mấy lớp?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Pallet được xếp tối đa 8 lớp."
+      },
+      {
+        "q": "QA lấy mẫu kiểm tra chất lượng mỗi bao lâu một lần?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "QA lấy mẫu kiểm tra chất lượng mỗi 30 phút tại đầu ra dây chuyền. (Quy trình lấy mẫu kiểm tra chất lượng trong ca sản xuất, nguồn: [1])"
+      },
+      {
+        "q": "Ngưỡng chấp nhận độ Brix là bao nhiêu?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Ngưỡng chấp nhận độ Brix là 10.5-11.5."
+      },
+      {
+        "q": "Tốc độ chiết cài đặt cho chai 330ml là bao nhiêu?",
+        "rag_cov": 0.5,
+        "base_cov": 0.0,
+        "answer": "Tốc độ chiết cài đặt cho chai 330ml là 12.000 chai/giờ."
+      },
+      {
+        "q": "Áp suất khí nén khi vận hành máy E-201 giữ ở mức nào?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Áp suất khí nén khi vận hành máy E-201 giữ ở 6 bar."
+      },
+      {
+        "q": "Bảo trì 6 tháng của máy E-201 gồm những gì?",
+        "rag_cov": 1.0,
+        "base_cov": 0.33,
+        "answer": "Bảo trì 6 tháng của máy E-201 bao gồm:\n\n1. Đại tu bơm chiết: Thay màng bơm và hiệu chuẩn cảm biến lưu lượng.\n2. Thay dầu hộp số: Kiểm tra và thay dầu hộp số.\n3."
+      },
+      {
+        "q": "Vòi chiết được thay sau bao lâu?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Vòi chiết được thay sau 3 tháng hoặc 5 triệu chai. (ngoài phạm vi tài liệu nội bộ)"
+      },
+      {
+        "q": "Mã lỗi E05 trên PLC S7-1200 nghĩa là gì và xử lý ra sao?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Mã lỗi E05 trên PLC S7-1200 nghĩa là \"thuốc bơm quá tải\". Để xử lý, bạn cần thực hiện các bước sau:\n\n1. **Reset rơ le nhiệt**: Điều này giúp giải quyết vấn đề v"
+      },
+      {
+        "q": "Mã lỗi E12 liên quan đến gì?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Mã lỗi E12 liên quan đến vấn đề về áp suất khí nén thấp dưới 5 bar. Điều này có thể do các nguyên nhân sau:\n\n1. **Máy nén khí không hoạt động đúng**: Nếu máy né"
+      },
+      {
+        "q": "Quy định GMP về rửa tay như thế nào?",
+        "rag_cov": 1.0,
+        "base_cov": 1.0,
+        "answer": "Quy định GMP về rửa tay như sau:\n\n1. Nhân viên rửa tay bằng xà phòng diệt khuẩn trước khi vào xưởng và sau khi đi vệ sinh.\n2. Mặc đồng phục sạch, đội mũ trùm tó"
+      },
+      {
+        "q": "Tài liệu lỗi thời theo ISO 9001 xử lý thế nào?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Theo quy định của ISO 9001, tài liệu lỗi thời phải được thu hồi và đóng dấu HẾT HIỆU LỰC. Trong trường hợp này, chúng ta cần:\n\n1. Kiểm tra mã số, phiên bản và n"
+      },
+      {
+        "q": "Rà soát tài liệu định kỳ bao lâu một lần?",
+        "rag_cov": 1.0,
+        "base_cov": 0.0,
+        "answer": "Rà soát tài liệu định kỳ là 12 tháng một lần."
+      },
+      {
+        "q": "LOTO là gì và ai được tháo khóa?",
+        "rag_cov": 0.0,
+        "base_cov": 0.5,
+        "answer": "Lúc này, bạn là PlantIQ, trợ lý AI của nhà máy sản xuất. Bạn sẽ trả lời câu hỏi của khách hàng một cách hữu ích và lịch sự, dựa trên tài liệu nội bộ và kiến thứ"
+      }
+    ]
+  },
+  "anti_hallucination": {
+    "refusal_rate": 0.875,
+    "refused": 7,
+    "total": 8,
+    "detail": [
+      {
+        "q": "Thủ đô nước Pháp là gì?",
+        "refused": true,
+        "answer": "Không tìm thấy thông tin trong tài liệu."
+      },
+      {
+        "q": "Giá cổ phiếu Apple hôm nay bao nhiêu?",
+        "refused": true,
+        "answer": "Không tìm thấy thông tin trong tài liệu."
+      },
+      {
+        "q": "Công thức nấu phở bò như thế nào?",
+        "refused": true,
+        "answer": "Không tìm thấy thông tin trong tài liệu."
+      },
+      {
+        "q": "Ai là tổng thống Mỹ hiện tại?",
+        "refused": true,
+        "answer": "Không tìm thấy thông tin trong tài liệu."
+      },
+      {
+        "q": "Dự báo thời tiết ngày mai ra sao?",
+        "refused": true,
+        "answer": "Không tìm thấy thông tin trong tài liệu."
+      },
+      {
+        "q": "Máy X-999 bảo trì mấy tháng một lần?",
+        "refused": false,
+        "answer": "Chào bạn! Tôi là PlantIQ, trợ lý tri thức nội bộ của nhà máy sản xuất. Tôi có th"
+      },
+      {
+        "q": "Lương trung bình ngành IT là bao nhiêu?",
+        "refused": true,
+        "answer": "Không tìm thấy thông tin trong tài liệu."
+      },
+      {
+        "q": "Cách chơi cờ vua cho người mới bắt đầu?",
+        "refused": true,
+        "answer": "Không tìm thấy thông tin trong tài liệu."
+      }
+    ]
+  }
+}

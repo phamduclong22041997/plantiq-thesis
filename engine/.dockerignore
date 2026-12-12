@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+data/chroma/
+.env
+start-*.sh
+# Dữ liệu sinh ra — không bao giờ nướng vào image, phải gắn từ ngoài vào
+data/
+evaluation/results/

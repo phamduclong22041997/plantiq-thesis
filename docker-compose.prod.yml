@@ -1,0 +1,102 @@
+# PlantIQ — cấu hình chạy thật trên server nhà máy (10.0.0.10).
+#
+# Khác với docker-compose.yml (dành cho máy dev) ở ba điểm cốt lõi:
+#
+#  1. Dữ liệu gắn từ /data, KHÔNG dùng volume của Docker. Lý do: /data là
+#     volume LVM riêng 40GB được tách ra có chủ đích; để dữ liệu trong volume
+#     Docker thì nó lại rơi về phân vùng gốc 48GB và làm đầy ổ hệ thống.
+#
+#  2. Phiên bản image được GHIM. "latest" trên production nghĩa là một sáng
+#     đẹp trời hệ thống tự đổi hành vi mà không ai bấm gì.
+#
+#  3. EMBED_BACKEND lấy từ .env và PHẢI khớp mô hình đã dùng lúc xây index.
+#     Index hiện tại 384 chiều (light). Đặt sai thì câu hỏi và tài liệu nằm ở
+#     hai không gian vector khác nhau — kết quả vô nghĩa, không báo lỗi.
+
+name: plantiq
+
+services:
+  ollama:
+    image: ollama/ollama:0.12.3
+    container_name: plantiq-ollama
+    volumes:
+      # Tái dùng mô hình đã tải sẵn, khỏi tải lại 2.8GB
+      - /data/ollama:/root/.ollama/models
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_NUM_PARALLEL: 1
+      # Flash attention: giảm bộ nhớ và thường nhanh hơn ở khâu đọc prompt,
+      # vốn là chặng tốn nhất ở đây (~18s cho 1.700 token trên CPU này).
+      OLLAMA_FLASH_ATTENTION: "1"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+
+  engine:
+    build:
+      context: ./engine
+      dockerfile: Dockerfile
+    image: plantiq-engine:latest
+    container_name: plantiq-engine
+    depends_on:
+      ollama:
+        condition: service_started
+    environment:
+      VECTOR_BACKEND: chroma
+      EMBED_BACKEND: ${EMBED_BACKEND:-light}
+      LLM_BACKEND: ollama
+      OLLAMA_HOST: http://ollama:11434
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:1.5b-instruct}
+      LLM_NUM_THREAD: ${LLM_NUM_THREAD:-16}
+      HF_HOME: /models
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      # Tài liệu gốc: CHỈ ĐỌC. Engine không bao giờ được sửa tài liệu ISO.
+      - /data/iso:/data/iso:ro
+      - /data/plantiq/engine/data:/app/data
+      - /data/plantiq/engine/evaluation/results:/app/evaluation/results
+      - /data/hf-cache:/models:ro
+    restart: unless-stopped
+    # Engine KHÔNG mở cổng ra ngoài. Mọi truy cập phải qua BFF để còn kiểm
+    # tra xác thực và phân quyền theo phòng ban.
+    expose: ["8000"]
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    image: plantiq-api:latest
+    container_name: plantiq-api
+    depends_on:
+      engine:
+        condition: service_healthy
+    environment:
+      ENGINE_URL: http://engine:8000
+      PORT: "3000"
+      NODE_ENV: production
+      # Bắt buộc. Thiếu thì dịch vụ TỪ CHỐI khởi động, vì khoá mặc định nằm
+      # trong mã nguồn và ai cũng tự ký được token admin. Giá trị thật nằm
+      # trong /data/plantiq/.env, ngoài git.
+      JWT_SECRET: ${JWT_SECRET:?chưa đặt JWT_SECRET trong .env}
+    volumes:
+      # Tài khoản người dùng là trạng thái của server, không nướng vào image
+      - /data/plantiq/api/data:/app/data
+    restart: unless-stopped
+    expose: ["3000"]
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    image: plantiq-web:latest
+    container_name: plantiq-web
+    depends_on: [api]
+    ports:
+      # Thử ở 8080 trước. Chỉ đổi sang 80 sau khi đã chạy đúng, để không
+      # đập cái đang phục vụ bằng systemd.
+      - "${WEB_PORT:-8080}:80"
+    restart: unless-stopped

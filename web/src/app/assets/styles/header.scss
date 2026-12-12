@@ -1,0 +1,126 @@
+/*
+Template Name: Material Pro Admin
+Author: Wrappixel
+Email: niravjoshi87@gmail.com
+File: scss
+*/
+
+
+/*******************
+ Topbar
+*******************/
+mat-toolbar{
+    box-shadow: 1px 0px 10px rgba(0, 0, 0, 0.5);
+    
+    &.topbar{
+        padding: 0px 15px;
+    }
+    .navbar-header {
+        
+        text-align: center;
+        .navbar-brand {
+            // display: block;
+            line-height: 30px;
+            vertical-align: middle;
+            align-items: center;
+            .dark-logo {
+                display: none;
+            }
+            span {
+
+                margin-right: 100px;
+            }
+            b { 
+               margin-right: 5px;
+            }
+            img{
+                width: 160px;
+                margin-top: 10px;
+            }
+            .slideMenuIcon {
+                img {
+                    width: 100%;
+                }
+            }
+        }
+    }
+    
+    .app-search{
+        display: none;
+        width: 100%;
+        top: 0px;
+        left: 0px;
+        z-index: 1;
+        position: absolute;
+        .form-control{
+            line-height: 42px;
+            
+        }
+        .cl-srh-btn{
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            font-size: 15px;
+            color:$bodytext;
+            cursor: pointer
+        }
+    }
+    .profile-pic{
+        width: 30px;
+        height: 30px;
+        border-radius: 50px;
+        -webkit-border-radius: 50px;
+        -moz-border-radius: 50px;
+    }
+	.app-search.show-search {
+		display: block;
+	}
+}
+/*******************
+ Topbar
+*******************/
+.topbar {
+  position: relative;
+  /* Make sure the toolbar will stay on top of the content as it scrolls past. */
+  z-index: 2;
+}
+
+.example-sidenav-container {
+  /* When the sidenav is not fixed, stretch the sidenav container to fill the available space. This
+     causes `<mat-sidenav-content>` to act as our scrolling element for desktop layouts. */
+  flex: 1;
+}
+
+.example-sidenav-container {
+  /* When the sidenav is fixed, don't constrain the height of the sidenav container. This allows the
+     `<body>` to be our scrolling element for mobile layouts. */
+  flex: 1 0 auto;
+}
+
+@media (max-width: 615px) {
+    mat-toolbar .navbar-header .navbar-brand img {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .mat-toolbar{
+        padding: 0rem 1rem !important;
+    }
+    .app-header-title {
+        padding: 1rem 1rem 0 !important;
+    }
+    
+    .navbar-brand {
+        display: none !important;
+        width: 40px !important;
+        margin-right: 20px;
+    }
+    .mat-toolbar .navbar-header .navbar-brand img.dark-logo {
+        display: inline-block !important;
+        width: 40px !important;
+    }
+    .mat-toolbar .navbar-header .navbar-brand span{
+        margin-right: 0 !important;
+    }
+}

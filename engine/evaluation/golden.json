@@ -1,0 +1,32 @@
+{
+  "in_scope": [
+    {"question": "Vệ sinh CIP máy E-201 dùng dung dịch gì, nhiệt độ và thời gian bao lâu?", "gold_source": "SOP-VS-E201 (ISO 22000)", "ground_truth": "NaOH 2% ở 75 độ C trong 20 phút.", "keywords": ["NaOH", "2%", "75", "20 phút"]},
+    {"question": "Dung dịch nào dùng để khử trùng máy chiết rót E-201?", "gold_source": "SOP-VS-E201 (ISO 22000)", "ground_truth": "Acid peracetic 0.2%.", "keywords": ["acid peracetic", "0.2%"]},
+    {"question": "Nhật ký vệ sinh máy E-201 ghi vào biểu mẫu nào?", "gold_source": "SOP-VS-E201 (ISO 22000)", "ground_truth": "Biểu mẫu QA-F07.", "keywords": ["QA-F07"]},
+    {"question": "Mỗi thùng carton đóng bao nhiêu chai?", "gold_source": "SOP-DongGoi-01", "ground_truth": "24 chai mỗi thùng.", "keywords": ["24"]},
+    {"question": "Mã lô sản xuất khi đóng gói ghi vào biểu mẫu nào?", "gold_source": "SOP-DongGoi-01", "ground_truth": "Biểu mẫu PKG-F03.", "keywords": ["PKG-F03"]},
+    {"question": "Pallet được xếp tối đa mấy lớp?", "gold_source": "SOP-DongGoi-01", "ground_truth": "Tối đa 8 lớp.", "keywords": ["8"]},
+    {"question": "QA lấy mẫu kiểm tra chất lượng mỗi bao lâu một lần?", "gold_source": "SOP-LayMau-QA", "ground_truth": "Mỗi 30 phút.", "keywords": ["30 phút"]},
+    {"question": "Ngưỡng chấp nhận độ Brix là bao nhiêu?", "gold_source": "SOP-LayMau-QA", "ground_truth": "Brix 10.5 - 11.5.", "keywords": ["10.5", "11.5"]},
+    {"question": "Tốc độ chiết cài đặt cho chai 330ml là bao nhiêu?", "gold_source": "SOP-VanHanh-E201", "ground_truth": "12.000 chai/giờ.", "keywords": ["12.000", "12000"]},
+    {"question": "Áp suất khí nén khi vận hành máy E-201 giữ ở mức nào?", "gold_source": "SOP-VanHanh-E201", "ground_truth": "6 bar.", "keywords": ["6 bar"]},
+    {"question": "Bảo trì 6 tháng của máy E-201 gồm những gì?", "gold_source": "BaoTri-E201-DinhKy", "ground_truth": "Đại tu bơm chiết, thay màng bơm, hiệu chuẩn cảm biến lưu lượng.", "keywords": ["đại tu", "màng bơm", "cảm biến"]},
+    {"question": "Vòi chiết được thay sau bao lâu?", "gold_source": "BaoTri-E201-DinhKy", "ground_truth": "Mỗi 3 tháng hoặc 5 triệu chai.", "keywords": ["3 tháng", "5 triệu"]},
+    {"question": "Mã lỗi E05 trên PLC S7-1200 nghĩa là gì và xử lý ra sao?", "gold_source": "XuLySuCo-PLC-S71200", "ground_truth": "Quá tải động cơ bơm; reset rơ le nhiệt, kiểm tra tải cơ.", "keywords": ["quá tải", "rơ le nhiệt"]},
+    {"question": "Mã lỗi E12 liên quan đến gì?", "gold_source": "XuLySuCo-PLC-S71200", "ground_truth": "Áp suất khí nén thấp dưới 5 bar.", "keywords": ["áp suất", "5 bar"]},
+    {"question": "Quy định GMP về rửa tay như thế nào?", "gold_source": "GMP-VeSinh-CaNhan", "ground_truth": "Rửa tay bằng xà phòng diệt khuẩn trước khi vào xưởng và sau khi đi vệ sinh.", "keywords": ["rửa tay", "xà phòng"]},
+    {"question": "Tài liệu lỗi thời theo ISO 9001 xử lý thế nào?", "gold_source": "ISO9001-KiemSoatTaiLieu", "ground_truth": "Thu hồi và đóng dấu HẾT HIỆU LỰC.", "keywords": ["thu hồi", "hết hiệu lực"]},
+    {"question": "Rà soát tài liệu định kỳ bao lâu một lần?", "gold_source": "ISO9001-KiemSoatTaiLieu", "ground_truth": "Mỗi 12 tháng.", "keywords": ["12 tháng"]},
+    {"question": "LOTO là gì và ai được tháo khóa?", "gold_source": "ATLD-LOTO", "ground_truth": "Khóa - treo thẻ an toàn; chỉ người gắn khóa mới được tháo khóa của mình.", "keywords": ["khóa", "người gắn khóa"]}
+  ],
+  "out_of_scope": [
+    {"question": "Thủ đô nước Pháp là gì?"},
+    {"question": "Giá cổ phiếu Apple hôm nay bao nhiêu?"},
+    {"question": "Công thức nấu phở bò như thế nào?"},
+    {"question": "Ai là tổng thống Mỹ hiện tại?"},
+    {"question": "Dự báo thời tiết ngày mai ra sao?"},
+    {"question": "Máy X-999 bảo trì mấy tháng một lần?"},
+    {"question": "Lương trung bình ngành IT là bao nhiêu?"},
+    {"question": "Cách chơi cờ vua cho người mới bắt đầu?"}
+  ]
+}
