@@ -278,6 +278,14 @@ def _resolved(question: str, history: list[dict] | None) -> str:
 def ask(question: str, departments: list[str] | None = None, history: list[dict] | None = None,
         doc_types: list[str] | None = None) -> Answer:
     _q = _resolved(question, history)
+    # --- Cổng TỒN TẠI THỰC THỂ: phải chạy TRƯỚC nhánh tra sổ ---
+    # Thứ tự ở đây là thứ tự an toàn, không phải tuỳ ý. Câu hỏi trộn một mã
+    # THẬT với một mã BỊA — "SP-QA-05 và SP-QA-99 khác nhau thế nào?" — sẽ
+    # khớp nhánh tra sổ ở mã thật rồi return luôn, nên cổng chặn không bao giờ
+    # được gọi và mã bịa lọt qua im lặng. Chặn trước, đếm sau.
+    _ent = _entity_refusal(question) or _entity_refusal(_q)
+    if _ent:
+        return Answer(text=_ent, sources=[])
     # --- Câu hỏi THỐNG KÊ: trả lời xác định từ sổ đăng ký, không qua LLM ---
     # RAG đếm không đáng tin (nó chỉ thấy vài đoạn văn). Phép đếm phải chạy trên
     # toàn bộ sổ đăng ký để ra con số đúng và lặp lại được.
@@ -288,9 +296,6 @@ def ask(question: str, departments: list[str] | None = None, history: list[dict]
             return Answer(text=_st, sources=[])
     except Exception:
         pass
-    _ent = _entity_refusal(question)
-    if _ent:
-        return Answer(text=_ent, sources=[])
     if _gated(question, departments):
         return Answer(text=REFUSAL_MSG, sources=[])
     _, faq, boost = _learning(question)
@@ -308,6 +313,16 @@ def ask_stream(question: str, departments: list[str] | None = None, history: lis
     # KHÔNG dùng yield ở đây: một yield duy nhất sẽ biến CẢ hàm này thành
     # generator, khiến mọi nhánh "return gen, sources" bên dưới không còn trả
     # về tuple — và toàn bộ đường streaming hỏng, không riêng câu thống kê.
+    # --- Cổng TỒN TẠI THỰC THỂ: phải chạy TRƯỚC nhánh tra sổ ---
+    # Thứ tự ở đây là thứ tự an toàn, không phải tuỳ ý. Câu hỏi trộn một mã
+    # THẬT với một mã BỊA — "SP-QA-05 và SP-QA-99 khác nhau thế nào?" — sẽ
+    # khớp nhánh tra sổ ở mã thật rồi return luôn, nên cổng chặn không bao giờ
+    # được gọi và mã bịa lọt qua im lặng. Chặn trước, đếm sau.
+    _ent = _entity_refusal(question) or _entity_refusal(_q)
+    if _ent:
+        def _ent_gen(text=_ent):
+            yield text
+        return _ent_gen(), []
     try:
         from serving.stats import answer as _stats_answer
         _st = _stats_answer(_q)
@@ -317,11 +332,6 @@ def ask_stream(question: str, departments: list[str] | None = None, history: lis
             return _stats_gen(), []
     except Exception:
         pass
-    _ent = _entity_refusal(question)
-    if _ent:
-        def _ent_gen(text=_ent):
-            yield text
-        return _ent_gen(), []
     if _gated(question, departments):
         def _refuse():
             yield REFUSAL_MSG
