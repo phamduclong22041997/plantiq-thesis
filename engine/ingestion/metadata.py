@@ -49,6 +49,32 @@ LBL_DATE = re.compile(r"(?:ngày\s*(?:ban\s*hành|hiệu\s*lực|áp\s*dụng)|e
 LBL_STATUS = re.compile(r"(?:trạng\s*thái|status)\s*[:.\-]?\s*(hiệu\s*lực|thu\s*hồi|còn\s*hiệu\s*lực|hết\s*hiệu\s*lực|effective|obsolete|active|expired)", re.I)
 
 
+# ── Làm sạch mã tài liệu ─────────────────────────────────────────────────
+# Đo trên index 4.736 đoạn: 45 đoạn bị gắn mã rác. Hai nguồn lỗi:
+#   1) LBL_CODE bắt cụm chữ không có số  -> "ENG-VIE", "CT-TTG", "CNV", "LON/"
+#   2) CODE_RE cho phép tới 4 nhóm       -> "FR-AC-22-ASSET" thay vì "FR-AC-22"
+# Hai quy tắc dưới đây dọn 44/45 đoạn đó mà không đụng mã hợp lệ.
+_TAIL_WORD = re.compile(r"^(?P<keep>[A-Z]{2,5}(?:-[A-Z0-9]{1,4})?-\d{1,3})-[A-Z]{3,}$")
+
+
+def clean_doc_code(code: str) -> str:
+    """Trả về mã đã làm sạch, hoặc "" nếu không phải mã tài liệu."""
+    if not code:
+        return ""
+    c = code.strip().upper().strip("-/.,:;()[]")
+    if not c:
+        return ""
+    # Mã tài liệu LUÔN có ít nhất một chữ số (SP-IT-01, QMS-01, GMP-F02).
+    # Cụm toàn chữ là nhãn/tiêu đề bị OCR hoặc regex bắt nhầm.
+    if not any(ch.isdigit() for ch in c):
+        return ""
+    # Cắt đuôi là TỪ tiếng Anh dính vào sau phần số: FR-AC-22-ASSET -> FR-AC-22
+    m = _TAIL_WORD.match(c)
+    if m:
+        c = m.group("keep")
+    return c
+
+
 def _version_key(v: str) -> tuple:
     """Đổi '2.0' → (2,0) để so sánh phiên bản (bản lớn hơn = mới hơn)."""
     try:
@@ -65,14 +91,14 @@ def parse_doc_meta(filename: str, text: str = "") -> dict:
 
     # ƯU TIÊN nhãn trong NỘI DUNG (đáng tin hơn tên file); fallback sang tên file.
     cm = LBL_CODE.search(head)
-    doc_code = cm.group(1).strip().upper() if cm else ""
+    doc_code = clean_doc_code(cm.group(1)) if cm else ""
     effective_date = (LBL_DATE.search(head).group(1) if LBL_DATE.search(head) else "")
     content_ver = LBL_VER.search(head)
     content_status = LBL_STATUS.search(head)
 
     if not doc_code:                          # tên file không có mã → thử pattern trên tên
         m = CODE_RE.search(STRIP_TAIL.sub("", name).upper())
-        doc_code = m.group(1) if m else ""
+        doc_code = clean_doc_code(m.group(1)) if m else ""
     prefix = doc_code.split("-")[0] if doc_code else ""
 
     # Loại tài liệu

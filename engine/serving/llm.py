@@ -17,6 +17,8 @@ def _ollama_options() -> dict:
         "num_thread": settings.llm_num_thread,
         "num_predict": settings.llm_max_tokens,
         "temperature": settings.llm_temperature,
+        "repeat_penalty": settings.llm_repeat_penalty,
+        "repeat_last_n": settings.llm_repeat_last_n,
     }
 
 

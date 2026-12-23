@@ -37,9 +37,21 @@ def _entities() -> set[str]:
     return {x.upper() for x in d.get("equipment", []) + d.get("tanks", [])}
 
 
+# Phần số trong mã luôn đệm 2 chữ số trong sổ đăng ký (SP-IT-01, không phải
+# SP-IT-1). Người dùng gõ thiếu số 0 là chuyện thường; nếu không chuẩn hoá thì
+# cổng sẽ báo "không tồn tại SP-IT-1" — sai sự thật, vì SP-IT-01 có thật.
+_NORM_RE = re.compile(r"^([A-Z]+)-([A-Z]{2,4})-(\d{1,3})$")
+
+
+def normalize_code(code: str) -> str:
+    """SP-IT-1 -> SP-IT-01. Mã đã đúng dạng thì giữ nguyên."""
+    m = _NORM_RE.match((code or "").upper())
+    return f"{m.group(1)}-{m.group(2)}-{int(m.group(3)):02d}" if m else (code or "").upper()
+
+
 def extract_codes(text: str) -> list[str]:
-    """Bóc các mã tài liệu xuất hiện trong câu hỏi."""
-    return sorted({m.group(1).upper() for m in CODE_RE.finditer(text or "")})
+    """Bóc các mã tài liệu xuất hiện trong câu hỏi, đã chuẩn hoá phần số."""
+    return sorted({normalize_code(m.group(1)) for m in CODE_RE.finditer(text or "")})
 
 
 def extract_entities(text: str) -> list[str]:

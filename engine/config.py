@@ -97,6 +97,12 @@ class Settings(BaseSettings):
     llm_backend: str = "ollama"                 # "ollama" (on-premise, luận văn) | "openai" (cloud, bản cty)
     llm_max_tokens: int = 512
     llm_temperature: float = 0.1
+    # Phạt lặp. Mặc định của Ollama là 1.1 — quá yếu khi ngữ cảnh lấy về không
+    # liên quan: đo được mô hình lặp nguyên một dòng tám lần liên tiếp, và nhại
+    # lại câu hỏi thay vì trả lời. 1.18 dập được cả hai mà không làm hỏng câu
+    # trả lời bình thường (tài liệu QMS vốn lặp nhiều thuật ngữ).
+    llm_repeat_penalty: float = 1.18
+    llm_repeat_last_n: int = 256
 
     # Ollama (CPU-first)
     ollama_host: str = "http://localhost:11434"

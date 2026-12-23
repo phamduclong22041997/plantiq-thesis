@@ -103,6 +103,81 @@ _HDR_RE = re.compile(
     r"|page\(s\)|issuance\s+date)\b.*$",
     re.I | re.M)
 
+
+# ── Ca biên đầu vào ──────────────────────────────────────────────────────
+EMPTY_MSG = "Bạn chưa nhập câu hỏi. Hãy gõ câu hỏi về tài liệu quy trình của nhà máy."
+
+
+def _is_empty(question: str) -> bool:
+    """Rỗng / chỉ khoảng trắng / quá ngắn để có nghĩa.
+
+    Đo được: đầu vào rỗng vẫn chạy hết 11 giây qua LLM rồi trích ba tài liệu
+    ngẫu nhiên. Chặn ở đây rẻ hơn và không gây hiểu nhầm.
+    """
+    return len((question or "").strip()) < 2
+
+
+def _known_codes(question: str) -> list[str]:
+    """Mã tài liệu CÓ THẬT trong sổ mà câu hỏi nhắc tới."""
+    try:
+        from retrieval import entity_gate
+        return [c for c in entity_gate.check(question)["known"]
+                if entity_gate.CODE_RE.fullmatch(c)]
+    except Exception:
+        return []
+
+
+def _register_card(code: str) -> str | None:
+    """Thông tin tài liệu lấy thẳng từ sổ đăng ký (không qua LLM)."""
+    try:
+        from serving.stats import _reg
+        hit = next((r for r in _reg() if r["code"].upper() == code.upper()), None)
+    except Exception:
+        return None
+    if not hit:
+        return None
+    name = (hit.get("name") or "").strip()
+    dept = hit.get("dept") or ""
+    ver = hit.get("version")
+    bits = [f"{code}"]
+    if name:
+        bits.append(f'— "{name}"')
+    if dept:
+        bits.append(f"(phòng {dept})")
+    if ver not in (None, ""):
+        bits.append(f", lần ban hành {ver}")
+    return " ".join(bits)
+
+
+def _multi_code_answer(codes: list[str]) -> str | None:
+    """Câu hỏi so sánh nhiều mã: trả thông tin CẢ HAI, không chỉ mã đầu tiên.
+
+    Trước đây nhánh tra sổ khớp mã đầu rồi return luôn, nên câu
+    "SP-IT-01 và SP-IT-02 khác nhau thế nào?" chỉ trả lời về SP-IT-01.
+    """
+    cards = [(c, _register_card(c)) for c in codes]
+    cards = [(c, t) for c, t in cards if t]
+    if len(cards) < 2:
+        return None
+    lines = "\n".join(f"  • {t}" for _, t in cards)
+    return ("Các tài liệu bạn hỏi, theo sổ đăng ký ISO:\n" + lines +
+            "\n\n(Để so sánh nội dung chi tiết, xin hỏi riêng từng tài liệu.)")
+
+
+def _not_indexed_msg(code: str) -> str:
+    card = _register_card(code)
+    head = card or code
+    return (f"{head}\n\nTài liệu này CÓ trong sổ đăng ký ISO nhưng nội dung chưa "
+            f"được nạp vào hệ thống, nên không thể trả lời chi tiết. "
+            f"Xin tra cứu bản gốc, hoặc đề nghị bộ phận quản lý tài liệu nạp bổ sung.")
+
+
+def _sources_cover(code: str, sources: list[dict]) -> bool:
+    """Ngữ cảnh lấy về có thực sự chứa tài liệu được hỏi không."""
+    want = (code or "").upper()
+    return any(str((s or {}).get("doc_code", "")).upper() == want for s in (sources or []))
+
+
 def _is_junk(line: str) -> bool:
     """Dòng rác do OCR đọc sai chữ Thái/Việt thành chuỗi ký tự dính liền.
 
@@ -277,6 +352,8 @@ def _resolved(question: str, history: list[dict] | None) -> str:
 
 def ask(question: str, departments: list[str] | None = None, history: list[dict] | None = None,
         doc_types: list[str] | None = None) -> Answer:
+    if _is_empty(question):
+        return Answer(text=EMPTY_MSG, sources=[])
     _q = _resolved(question, history)
     # --- Cổng TỒN TẠI THỰC THỂ: phải chạy TRƯỚC nhánh tra sổ ---
     # Thứ tự ở đây là thứ tự an toàn, không phải tuỳ ý. Câu hỏi trộn một mã
@@ -286,6 +363,12 @@ def ask(question: str, departments: list[str] | None = None, history: list[dict]
     _ent = _entity_refusal(question) or _entity_refusal(_q)
     if _ent:
         return Answer(text=_ent, sources=[])
+    # Câu hỏi nhắc TỪ HAI mã thật trở lên: trả thông tin cả hai.
+    _kc = _known_codes(question) or _known_codes(_q)
+    if len(_kc) >= 2:
+        _mc = _multi_code_answer(_kc)
+        if _mc:
+            return Answer(text=_mc, sources=[])
     # --- Câu hỏi THỐNG KÊ: trả lời xác định từ sổ đăng ký, không qua LLM ---
     # RAG đếm không đáng tin (nó chỉ thấy vài đoạn văn). Phép đếm phải chạy trên
     # toàn bộ sổ đăng ký để ra con số đúng và lặp lại được.
@@ -304,11 +387,21 @@ def ask(question: str, departments: list[str] | None = None, history: list[dict]
         return Answer(text=faq["answer"], sources=src)
     prompt, sources = build_prompt(question, departments, history, doc_types,
                                    boost_codes=boost, retrieve_as=_q)
+    # Câu hỏi nêu đích danh một tài liệu CÓ THẬT, nhưng ngữ cảnh lấy về không
+    # chứa tài liệu đó: 273/1.107 tài liệu trong sổ chưa có đoạn nào được nạp.
+    # Không chốt ở đây thì mô hình trả lời bằng tài liệu KHÁC và vẫn ghi nguồn
+    # đàng hoàng — người hỏi tài liệu A nhận nội dung tài liệu B.
+    if len(_kc) == 1 and not _sources_cover(_kc[0], sources):
+        return Answer(text=_not_indexed_msg(_kc[0]), sources=[])
     return Answer(text=clean_answer(llm.generate(prompt)), sources=sources)
 
 
 def ask_stream(question: str, departments: list[str] | None = None, history: list[dict] | None = None,
                doc_types: list[str] | None = None):
+    if _is_empty(question):
+        def _empty_gen():
+            yield EMPTY_MSG
+        return _empty_gen(), []
     _q = _resolved(question, history)
     # KHÔNG dùng yield ở đây: một yield duy nhất sẽ biến CẢ hàm này thành
     # generator, khiến mọi nhánh "return gen, sources" bên dưới không còn trả
@@ -323,6 +416,14 @@ def ask_stream(question: str, departments: list[str] | None = None, history: lis
         def _ent_gen(text=_ent):
             yield text
         return _ent_gen(), []
+    # Câu hỏi nhắc TỪ HAI mã thật trở lên: trả thông tin cả hai.
+    _kc = _known_codes(question) or _known_codes(_q)
+    if len(_kc) >= 2:
+        _mc = _multi_code_answer(_kc)
+        if _mc:
+            def _multi_gen(text=_mc):
+                yield text
+            return _multi_gen(), []
     try:
         from serving.stats import answer as _stats_answer
         _st = _stats_answer(_q)
@@ -343,6 +444,11 @@ def ask_stream(question: str, departments: list[str] | None = None, history: lis
         return _cached(), [{"n": 1, "doc_code": faq.get("good_source", ""), "cached": True}]
     prompt, sources = build_prompt(question, departments, history, doc_types,
                                    boost_codes=boost, retrieve_as=_q)
+    # Tài liệu được hỏi có thật nhưng chưa nạp nội dung — xem chú thích ở ask().
+    if len(_kc) == 1 and not _sources_cover(_kc[0], sources):
+        def _ni_gen(text=_not_indexed_msg(_kc[0])):
+            yield text
+        return _ni_gen(), []
     # Streaming: không dọn được giữa chừng vì chữ chảy ra dần. Dọn phần ĐẦU
     # ngay khi gom đủ câu đầu tiên — đó là chỗ câu kể lể nằm.
     def _cleaned_stream(gen=llm.stream(prompt)):
