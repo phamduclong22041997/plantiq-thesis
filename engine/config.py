@@ -104,6 +104,13 @@ class Settings(BaseSettings):
     llm_repeat_penalty: float = 1.18
     llm_repeat_last_n: int = 256
 
+    # --- Che danh tính trong câu trả lời (mặc định TẮT) ---
+    # Tài liệu gốc có tên pháp nhân của nhà máy nên mô hình chép ra trong câu
+    # trả lời. Với người dùng trong nhà máy điều đó bình thường; khi quay clip
+    # hoặc trình trước người ngoài thì không. Đặt REDACT_TERMS="Tên A,Tên B".
+    redact_terms: str = ""
+    redact_as: str = "[Công ty]"
+
     # Ollama (CPU-first)
     ollama_host: str = "http://localhost:11434"
     llm_model: str = "qwen2.5:3b-instruct"      # mô hình chính (nhanh trên CPU)

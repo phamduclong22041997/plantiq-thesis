@@ -185,6 +185,11 @@ def is_stats_question(q: str) -> bool:
     if ASK_CONTENT_RE.search(q):
         return False
 
+    # Hơn nhất / ít nhất: hỏi về CẤU TRÚC sổ đăng ký, không phải nội dung tài
+    # liệu — phải tra sổ. Không nhận ở đây thì câu rơi xuống RAG và trả lời
+    # "Tài liệu không nêu rõ điều này", dù con số đếm được chính xác.
+    if SUPERLATIVE_RE.search(q):
+        return True
     if CODE_RE.search(q):
         return True
     # Mã gõ sai phần loại ("FH-HR12"): CODE_RE đòi tiền tố hợp lệ nên
@@ -371,6 +376,85 @@ def _strip_accents_keep(s: str) -> str:
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
 
 
+# ── Ý hỏi hẹp: hơn nhất / phiên bản / ngày ban hành ───────────────────────
+# Trước đây ba loại câu này đều rơi vào thẻ mô tả chung ("X là Quy trình của
+# phòng Y"), tức trả lời đúng tài liệu nhưng SAI Ý HỎI. Người đọc tưởng hệ
+# thống không có dữ liệu, trong khi hai loại đầu tra được chính xác.
+SUPERLATIVE_RE = re.compile(
+    r"(phòng|bộ\s*phận|loại|nhóm)\s*(ban\s*)?(nào|gì)\b.{0,40}?"
+    r"(nhiều|lớn|cao|ít|nhỏ|thấp)\s*nhất"
+    r"|(nhiều|ít)\s*(tài\s*liệu|quy\s*trình|biểu\s*mẫu)?\s*nhất"
+    r"|which\s+(department|dept)\s+has\s+the\s+(most|fewest)", re.I)
+
+ASK_VERSION_RE = re.compile(
+    r"(lần\s*ban\s*hành|phiên\s*bản|version|revision|bản\s*(mới\s*nhất|hiện\s*hành))", re.I)
+
+ASK_DATE_RE = re.compile(
+    r"(ban\s*hành|hiệu\s*lực|áp\s*dụng|ký)\s*(từ\s*)?(ngày|năm|khi\s*nào|lúc\s*nào)"
+    r"|(ngày|năm)\s*(ban\s*hành|hiệu\s*lực)"
+    r"|when\s+was\s+.{0,30}\s+(issued|effective)", re.I)
+
+
+def _answer_superlative(q: str, reg: list) -> str | None:
+    """Phòng nào / loại nào có nhiều (ít) tài liệu nhất.
+
+    Ba thứ phải đọc riêng, không gộp:
+      - chiều so sánh: nhiều nhất hay ít nhất ("ít TÀI LIỆU nhất" có chữ đệm
+        ở giữa nên không bắt bằng một cụm liền);
+      - nhóm theo gì: phòng ban hay loại tài liệu;
+      - có lọc theo loại không ("phòng nào nhiều QUY TRÌNH nhất" phải đếm
+        riêng quy trình, không đếm cả 1.107 tài liệu).
+    """
+    if not SUPERLATIVE_RE.search(q):
+        return None
+    import collections
+    least = bool(re.search(r"\b(ít|thấp|nhỏ|fewest|least)\b", q, re.I))
+    by_type = bool(re.search(r"\b(loại|nhóm|kind|type)\b", q, re.I))
+    kind = None if by_type else _find(q, TYPE_ALIAS)
+
+    rows_src = [r for r in reg if (kind is None or r.get("kind") == kind)]
+    if not rows_src:
+        return None
+    field = "kind" if by_type else "dept"
+    names = TYPE_NAME if by_type else DEPT_NAME
+    cnt = collections.Counter(r[field] for r in rows_src if r.get(field))
+    if not cnt:
+        return None
+    rows = sorted(cnt.items(), key=lambda x: (x[1], x[0]), reverse=not least)
+    top, n = rows[0]
+    what = TYPE_NAME.get(kind, kind) if kind else "tài liệu kiểm soát"
+    label = "Loại tài liệu" if by_type else "Phòng"
+    word = "ÍT nhất" if least else "NHIỀU nhất"
+    rest = ", ".join(f"{names.get(k, k)}: {v}" for k, v in rows[1:6])
+    return (f"{label} có {word} {what} là {names.get(top, top)} ({top}) "
+            f"với {n}, trên tổng {len(rows_src)} {what} trong sổ đăng ký ISO.\n"
+            f"Tiếp theo — {rest}.")
+
+
+def _answer_version(code: str, hit: dict) -> str:
+    v = (hit.get("ver") or "").strip()
+    nm = f' — "{hit["name"]}"' if hit.get("name") else ""
+    if v:
+        return (f"{code}{nm} đang ở lần ban hành {v} theo sổ đăng ký ISO. "
+                f"Đây là bản hiệu lực; các bản cũ hơn đã được loại khỏi hệ thống.")
+    return (f"{code}{nm} không ghi lần ban hành trong sổ đăng ký ISO. "
+            f"Xin tra bản gốc để biết phiên bản hiện hành.")
+
+
+def _answer_date(code: str, hit: dict) -> str:
+    """Sổ đăng ký KHÔNG lưu ngày ban hành — nói thẳng thay vì trả thẻ chung.
+
+    Ngày nằm trong khối tiêu đề của chính tài liệu, khâu nạp có bóc ra nhưng
+    chưa lưu vào metadata của đoạn. Trả lời sai ý hỏi còn tệ hơn nói không có.
+    """
+    nm = f' — "{hit["name"]}"' if hit.get("name") else ""
+    v = (hit.get("ver") or "").strip()
+    ver = f" Lần ban hành hiện hành là {v}." if v else ""
+    return (f"Sổ đăng ký ISO không lưu ngày ban hành, nên hệ thống không trả lời "
+            f"được câu hỏi về thời gian của {code}{nm}.{ver} "
+            f"Ngày ban hành nằm ở khối tiêu đề của bản gốc, xin mở tài liệu để xem.")
+
+
 def answer(q: str) -> str | None:
     """Trả lời xác định từ sổ đăng ký; None nếu không phải câu thống kê."""
     reg = _reg()
@@ -383,6 +467,10 @@ def answer(q: str) -> str | None:
     a = _answer_prefix(q, reg)
     if a:
         return a
+
+    sup = _answer_superlative(q, reg)
+    if sup:
+        return sup
 
     # 1) Tra cứu theo MÃ cụ thể — qua bộ nhận diện xếp tầng
     from .code_resolver import resolve
@@ -401,6 +489,11 @@ def answer(q: str) -> str | None:
             note = f"\n(Hiểu mã bạn gõ là {code}; nếu không đúng xin gõ lại.)"
         elif res["tier"] == "name":
             note = f"\n(Suy ra từ mô tả, độ khớp {res['confidence']:.0%}.)"
+        # Ý hỏi hẹp phải trả lời đúng ý, không trả thẻ mô tả chung.
+        if ASK_DATE_RE.search(q):
+            return _answer_date(code, hit) + note
+        if ASK_VERSION_RE.search(q):
+            return _answer_version(code, hit) + note
         d = DEPT_NAME.get(hit["dept"], hit["dept"]); t = TYPE_NAME.get(hit["kind"], hit["kind"])
         nm = f' — "{hit["name"]}"' if hit.get("name") else ""
         ver = f", lần ban hành {hit['ver']}" if hit.get("ver") else ""

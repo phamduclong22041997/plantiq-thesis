@@ -393,7 +393,8 @@ def ask(question: str, departments: list[str] | None = None, history: list[dict]
     # đàng hoàng — người hỏi tài liệu A nhận nội dung tài liệu B.
     if len(_kc) == 1 and not _sources_cover(_kc[0], sources):
         return Answer(text=_not_indexed_msg(_kc[0]), sources=[])
-    return Answer(text=clean_answer(llm.generate(prompt)), sources=sources)
+    from serving.redact import redact
+    return Answer(text=redact(clean_answer(llm.generate(prompt))), sources=sources)
 
 
 def ask_stream(question: str, departments: list[str] | None = None, history: list[dict] | None = None,
@@ -452,10 +453,14 @@ def ask_stream(question: str, departments: list[str] | None = None, history: lis
     # Streaming: không dọn được giữa chừng vì chữ chảy ra dần. Dọn phần ĐẦU
     # ngay khi gom đủ câu đầu tiên — đó là chỗ câu kể lể nằm.
     def _cleaned_stream(gen=llm.stream(prompt)):
+        from serving.redact import StreamRedactor
+        red = StreamRedactor()
         head, done = "", False
         for tok in gen:
             if done:
-                yield tok
+                out = red.feed(tok)
+                if out:
+                    yield out
                 continue
             head += tok
             # Đợi hết câu đầu (hoặc 240 ký tự) rồi dọn một lần
@@ -463,8 +468,15 @@ def ask_stream(question: str, departments: list[str] | None = None, history: lis
                 out = clean_answer(head)
                 done = True
                 if out:
-                    yield out
+                    out = red.feed(out)
+                    if out:
+                        yield out
         if not done and head:
-            yield clean_answer(head)
+            out = red.feed(clean_answer(head))
+            if out:
+                yield out
+        tail = red.flush()
+        if tail:
+            yield tail
 
     return _cleaned_stream(), sources
