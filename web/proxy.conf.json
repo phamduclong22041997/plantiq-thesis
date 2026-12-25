@@ -1,0 +1,12 @@
+{
+  "/auth": { "target": "http://localhost:3000", "secure": false },
+  "/ask": { "target": "http://localhost:3000", "secure": false },
+  "/sessions": { "target": "http://localhost:3000", "secure": false },
+  "/documents": { "target": "http://localhost:3000", "secure": false },
+  "/figures": { "target": "http://localhost:3000", "secure": false },
+  "/feedback": { "target": "http://localhost:3000", "secure": false },
+  "/admin": { "target": "http://localhost:3000", "secure": false },
+  "/chunks": { "target": "http://localhost:3000", "secure": false },
+  "/mode": { "target": "http://localhost:3000", "secure": false },
+  "/health": { "target": "http://localhost:3000", "secure": false }
+}

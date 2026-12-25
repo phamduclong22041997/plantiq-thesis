@@ -53,8 +53,15 @@ class StreamRedactor:
         self._buf += chunk or ""
         if len(self._buf) <= self._keep:
             return ""
-        out, self._buf = self._buf[:-self._keep], self._buf[-self._keep:]
-        return redact(out)
+        # Phải che TOÀN BỘ bộ đệm rồi mới cắt, không phải cắt rồi che phần
+        # nhả ra. Giữ đuôi là chưa đủ: chỗ cắt vẫn rơi được vào GIỮA một tên
+        # (nửa đầu nằm trong phần sắp nhả, nửa sau nằm trong đuôi giữ lại),
+        # và sau khi cắt thì không nửa nào còn khớp — tên lọt ra nguyên vẹn.
+        # Che cả bộ đệm là phép làm lại được: chuỗi thay thế không chứa tên
+        # nào nên che lại lần nữa cũng không đổi gì.
+        red = redact(self._buf)
+        out, self._buf = red[:-self._keep], red[-self._keep:]
+        return out
 
     def flush(self) -> str:
         out, self._buf = self._buf, ""

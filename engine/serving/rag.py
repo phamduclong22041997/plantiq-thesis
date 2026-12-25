@@ -314,10 +314,15 @@ def build_prompt(question: str, departments: list[str] | None = None,
         # Tên CHÍNH THỨC lấy từ sổ đăng ký ISO, không lấy từ tiêu đề đoạn
         # văn hay tên tệp: hai thứ đó là kết quả OCR, hay sai và hay cụt.
         # Người đọc nhìn "QM-MR-05" thì không biết đó là tài liệu gì.
+        # Che danh tính phải phủ cả PHẦN NGUỒN, không riêng câu trả lời.
+        # Thẻ trích dẫn hiển thị `doc_name`/`title` ngay trên màn hình, và
+        # nhiều tiêu đề tài liệu có nhãn hiệu thương mại ngay trong tên tệp.
+        # Che mỗi câu trả lời thì nhãn hiệu vẫn hiện ở thẻ nguồn ngay bên dưới.
+        from serving.redact import redact
         sources.append({
-            "n": i + 1, "source_path": m.get("source_path", ""),
-            "doc_name": _reg_name(m.get("doc_code", "")) or m.get("title", ""),
-            "title": m.get("title", ""), "score": c.get("rerank_score"),
+            "n": i + 1, "source_path": redact(m.get("source_path", "")),
+            "doc_name": redact(_reg_name(m.get("doc_code", "")) or m.get("title", "")),
+            "title": redact(m.get("title", "")), "score": c.get("rerank_score"),
             "doc_code": m.get("doc_code", ""), "version": m.get("version", ""),
             "doc_type": m.get("doc_type", ""), "iso_standard": m.get("iso_standard", ""),
         })
@@ -384,7 +389,12 @@ def ask(question: str, departments: list[str] | None = None, history: list[dict]
     _, faq, boost = _learning(question)
     if faq:                                # Cấp 1: câu đã được duyệt (👍) → trả ngay
         src = [{"n": 1, "doc_code": faq.get("good_source", ""), "cached": True}]
-        return Answer(text=faq["answer"], sources=src)
+        # Phải che Ở ĐÂY nữa. Câu trong kho FAQ được lưu lại từ lúc người dùng
+        # bấm 👍, có thể là TRƯỚC khi bật che danh tính — trả thẳng ra thì lọt
+        # nguyên văn. Che ở đầu ra nghĩa là MỌI nhánh trả lời đều phải đi qua,
+        # không riêng nhánh gọi mô hình.
+        from serving.redact import redact
+        return Answer(text=redact(faq["answer"]), sources=src)
     prompt, sources = build_prompt(question, departments, history, doc_types,
                                    boost_codes=boost, retrieve_as=_q)
     # Câu hỏi nêu đích danh một tài liệu CÓ THẬT, nhưng ngữ cảnh lấy về không
@@ -441,7 +451,8 @@ def ask_stream(question: str, departments: list[str] | None = None, history: lis
     _, faq, boost = _learning(question)
     if faq:
         def _cached():
-            yield faq["answer"]
+            from serving.redact import redact
+            yield redact(faq["answer"])   # xem chú thích cùng nhánh trong ask()
         return _cached(), [{"n": 1, "doc_code": faq.get("good_source", ""), "cached": True}]
     prompt, sources = build_prompt(question, departments, history, doc_types,
                                    boost_codes=boost, retrieve_as=_q)
